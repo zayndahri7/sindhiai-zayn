@@ -1,59 +1,49 @@
 ---
 name: sindhiai-zayn
-description: Create stunning modern Sindhi posters, flyers, tributes, invitations, ads, and social graphics with accurate 2x DPI Sindhi Unicode typography, stacked multi-line heroes, frosted glass UI accents, and fast zero-loss compositing. Use whenever generating, editing, or repairing Sindhi-script graphics.
+description: Experimental offline Sindhi poster, invitation, ad, infographic, repair, and 52-letter chart engine (v1.1.0). Combines native image art direction with a single fast SHA-256-verified 2x DPI renderer, mandatory 5 original SIL/Google Sindhi fonts, strict verbatim copy preservation, adaptive dot protection, and cached shaping. Use whenever generating, editing, or repairing Sindhi-script graphics.
 ---
-# Sindhiai-Zayn (v6.5 - Modern Native Art Direction + Typography-First Layout + Zero-Loss Fast Sindhi Engine)
 
-Use the host's native image model as **art director** and `scripts/glyph_material_renderer.py` as the **deterministic 2x high-DPI Sindhi engine**.
+# sindhiai-zayn (v1.1.0)
 
-## 0. Modern Native Art Direction Default (`v6.3+` - Never Force Outdated Templates)
+Combine native Gemini image art direction with the single consolidated offline renderer `scripts/compose_poster.py` (`python3 -B`) for studio-grade **2x DPI (`1728×2304`)** Sindhi graphics across every niche. All Python scripts are **100% offline, pure text, zero-binary, and read-only mount safe**.
 
-- **Default to Contemporary Global Design:** Do **NOT** force traditional Ajrak borders, oval/circular portrait frames, Mughal arches, flat crimson strips, or boxed cream cards unless the user explicitly asks for a heritage, cultural, or traditional Sindhi aesthetic.
-- **Let Nano Banana Direct Modern Visuals:** For general posters, tributes, business ads, events, and photo-composites, design full-bleed modern editorial compositions matching top English/global social media graphics: edge-framed ambient visuals, volumetric rim lighting, translucent frosted glass panels, subtle oversized background numerals/watermarks (e.g. `30`), crisp divider hairlines, and generous negative space.
-- **Cultural/Traditional Only on Request:** Activate Ajrak borders, arches, rilli, lanterns, and ornate parchment plaques only when the prompt specifically requests traditional Sindhi heritage styling.
+## 1. Mandatory 5 Original Sindhi Fonts (Fail-Closed, No Silent Substitution)
 
-## 1. Unified Execution Policy (Pick One Fast Path)
+| Font File | Expected SHA-256 | Official Google Fonts Raw URL |
+| :--- | :--- | :--- |
+| `Lateef-Bold.ttf` | `eee405eeb4e81491b0b659fb40dc016765292022d74406c616f72501e160afe2` | `https://raw.githubusercontent.com/google/fonts/main/ofl/lateef/Lateef-Bold.ttf` |
+| `Lateef-ExtraBold.ttf` | `ee6406b63af32993054b1f7e2d6ff0fd7c91c409b0d4818bb1d686f709f0cdff` | `https://raw.githubusercontent.com/google/fonts/main/ofl/lateef/Lateef-ExtraBold.ttf` |
+| `ScheherazadeNew-Bold.ttf` | `91363517a63dbc7448b5814226d33d845b26b32a461cd159ea0b3f23c7effd2d` | `https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/ScheherazadeNew-Bold.ttf` |
+| `Harmattan-Bold.ttf` | `eb9de49ecb72d34e14c768bea6f9a7831f6bd2c15b062fcc2bb17b0ac967bc67` | `https://raw.githubusercontent.com/google/fonts/main/ofl/harmattan/Harmattan-Bold.ttf` |
+| `Mirza-Bold.ttf` | `306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d` | `https://raw.githubusercontent.com/google/fonts/main/ofl/mirza/Mirza-Bold.ttf` |
 
-1. **Path A - 52-Letter Sindhi Patti / Dense Educational Grid (`1 image_gen` + `1 bash`):**
-   - Generate a **100% text-free 6x9 illustration plate** with a blank white header pill.
-   - Run `python3 scripts/render_52_patti.py <clean_plate.jpg> <output.png>` (canonical title: `سنڌي الف بي پٽي`), inspect once via `view_file`, and deliver via `google:show_file`.
-2. **Path B - New Posters, Flyers, Ads, Invitations & Cards (`1 image_gen` + `1 bash`):**
-   - Generate **1 single scale-locked text-free art plate** (`aspect_ratio='3:4'`). For text-heavy posters (bootcamps, flyers, announcements), request **edge-framed / corner-accented visuals leaving 60-75% open center space** so typography is the hero.
-   - Run **1 consolidated Python script** using `ensure_sindhi_fonts()`, `upscale_plate_2x()`, `normalize_sindhi_text()`, `measure_ink_center_offset()`, `compute_paired_line_half_gap()`, `render_studio_3d_metallic_word` / `render_v05_native_style_layer`, and `save_fast_png(..., compress_level=1)`.
-   - Inspect once via `view_file` and deliver via `google:show_file`.
-3. **Path C - Existing Image Repair, Localization, or Photo-Composite:**
-   - **Photo-composite:** Pass `image_references=[user_photo]` with an identity-lock prompt (`1 image_gen` clean negative-space scene) -> 1 Python pass.
-   - **Existing image repair / localization:** Zero `image_gen` calls when local OpenCV/Telea cleanup suffices, keeping all accurate native **PASS** regions pixel-identical.
-4. **Path D - Native-First Complex Scene Typography:**
-   - Generate natively only when full 3D scene-integrated lettering is required; scan once, preserve every **PASS** block pixel-identical, and repair only defective blocks.
+### Offline startup
+Use only the five original bundled font resources. Materialize all skill resources intact in their original relative directories. If the host truncates large inline previews use its supported file retrieval for each resource individually. No network, Drive or cache required for typography. Run python3 -B scripts/font_gate.py before generating artwork. Stop on failure and report the missing or rejected resource. Restore the complete package if needed. Respect platform restrictions.
+Use aliases mirza, lateef (ExtraBold), lateef_bold, scheh, harm. For repair use RGB original and matching clean plate with native pixel coordinates. Keep shadows within repair_boxes. Supply one ys per hero line. Scrim is a top-level field. Check exit status and inspect actual result before delivery.
 
-## 2. Typography-First Standout Layout Intelligence (`v6.4`)
+## 2. Fast 6-Step Execution Workflow (Zero Ad-Hoc Scripts)
 
-- **Auto-Stack Long Heroes (Never Shrink to One Wide Line):**
-  - If a headline exceeds **14-16 characters** or **3+ words**, split it semantically across **2-3 bold centered lines** so every hero word stays massive (`170-225px` at `1728x2304`) instead of shrinking below `110px`.
-  - Keep tight vertical stack rhythm (`hero_line_step ≈ font_size * 1.05..1.12`) so stacked lines read as one unified monument.
-- **Auto-Wrap Long Subtitles & Tribute Lines:**
-  - Never squeeze `> 30 chars` of supporting copy into a tiny `46-54px` single line. Wrap into **2 balanced centered lines** at **`64-82px`** so WhatsApp/phone users read everything effortlessly without zooming.
-- **Typography-First Vertical Rhythm:**
-  - Give text **50-65%** of the vertical canvas whenever copy has 4+ blocks. Prefer edge-accented plates or cleanly zoned top/bottom layouts over giant central obstacles that crush all text into the bottom 30%.
-- **Modern Frosted Glass Pills & Accent Ribbons (Zero-Clip Safe Margin):**
-  - Frame eyebrows, promo offers, date/venue pairs, and contact lines inside sleek semi-transparent rounded pills (`rgba` dark fill + thin `2-3px` luminous cyan/gold hairline stroke, `radius=24..40px`) when separation adds punch.
-  - Enforce a hard **`>= 5%` left/right safe margin** (`max_w <= int(W * 0.90)`) inside the canvas and `>= 48px` inner pill padding so **zero glyphs or edges ever clip**.
+1. **Lock copy verbatim:** Preserve exact user Unicode, names, poetry, dates, numerals, punctuation, and diacritics (`normalize_copy: false` is the default). Never add unrequested slogans, headings, addresses, or promotional copy.
+2. Plan typography using measured boxes.
+3. **Generate one text-free 3:4 art plate** (`image_gen:generate_image`) tailored to the user's creative brief with clean title/detail negative space. Never force one template, border, or metallic style on every request.
+4. **Run one consolidated render:** Write a compact JSON spec and execute:
+   ```bash
+   python3 -B scripts/compose_poster.py spec.json
+   ```
+   Supported `mode` values: `poster` (default), `52_patti`, `repair`, `sticker`.
+   Supported `elements`: `glass_pill`, `ribbon`, `divider`, `hero_3d_stack`, `text`, `multiline`, `curved_text`, `perspective_text`, `badge`, `hollow_text`, `neon_text`, `bilingual_pair`.
+5. **Inspect once** via `view_file` (verify dots, ligatures, margins, contrast, zero clipping).
+6. Return final poster and disclose limitations. Keep diagnostics on request.
 
-## 3. Locked Mobile-First Sizing, Spacing & Orthography (`v6.2-v6.4`)
+## 3. Strict Sindhi Language & Dot Protection Rules
 
-- **Auto-size baselines (`1728x2304` 2x DPI):** `top_bar` cap `114px`, `hero` cap `232px` (stacked 2-3 lines when long), `hero_sub` cap `142px`, `subtitle` cap `82px`, `strip` cap `114px`, `detail` cap `68px`, `detail_2` cap `90px`.
-- **Locked Paired-Line Spacing:** Always use `half_gap = compute_paired_line_half_gap(p1_sz, p2_sz)` (`int((p1_sz + p2_sz) * 0.42) + 8`) for 2-line paired blocks so lines stay cohesive and overlap-free.
-- **Orthography Guardrail (`normalize_sindhi_text`):** Single Sindhi `ھ` (`U+06BE`) in `شاھ` and digraphs, plain `د` in `دوھيڙا`, Western digits (`0-9`), wrap comma-formatted numbers/currencies/percents (`\u2066Rs. 1,250\u2069`, `\u206625%\u2069`, `\u20661.5\u2069`) as explicit LTR runs with `isolate_digits=False` on that line, use `ئ`+`و` (`گرائونڊ`, `آئوٽ`) instead of Urdu `ؤ` (`U+0624`), and reject Urdu *toye* hats (`ٹ`, `ڈ`, `ڑ`).
+- Always shape with `direction="rtl", language="sd"` and HarfBuzz/RAQM.
+- Maintain all **52 canonical Sindhi teaching units** (`11+13+11+8+9`) and authentic `جھ`, `گھ`, `ھ` (`U+06BE`), `ڪ` (`U+06AA`), `ڏ`, `ڌ`, `ڊ`, `ڍ`, `ڀ`, `ڳ`, `ڱ`, `ڻ`, `ڙ`, `ٽ`, `ٺ`, `ڦ`, `ڄ`, `ڃ`.
+- `adaptive_bold_boost()` strictly enforces **`bold_boost_px = 0.0`** on multi-dot letters and harakat to prevent dot merging.
+- Use `validate_sindhi_chart.py` to audit `cmap`, `SND ` OpenType tag, and Urdu confusable traps (`ٹ`, `ڈ`, `ڑ`, `ہ`, `ك`, `ے`, `ؤ`).
 
-## 4. Locked Font Stack
+## 4. Progressive Disclosure References (Load Only When Needed)
 
-- **Headlines / 3D Display:** `Mirza-Bold.ttf` (default) or `Lateef-ExtraBold.ttf` (calligraphic heritage/wedding).
-- **Subtitles / Details / Charts:** `ScheherazadeNew-Bold.ttf` (primary) and `Harmattan-Bold.ttf` (clean secondary/details).
-- **Modern Geometric:** `NotoKufiArabic-Bold.ttf` (only when the line has NO `ڌ` `U+068C`).
-
-## 5. Progressive Disclosure References (Load Only When Needed)
-
-- `references/sindhi-typography-knowledge.md` - 52-letter canonical *pati*, Unicode rules, and digraph tables.
-- `references/layout-design-patterns.md` - Niche layout blueprints (wedding, sports, education, ads, stickers).
-- `references/artistic-presets.md` - Optical ink centering, 3-tier sizing ratios, and luminous gold/chrome/silk material recipes.
+- `references/sindhi-typography-knowledge.md` — 52-letter inventory, OpenType audit matrix, Unicode distinctions.
+- `references/layout-design-patterns.md` — 10 cross-script layout blueprints & proportional hierarchy.
+- `references/artistic-presets.md` — 8-niche editorial art-direction matrix & material recipes.

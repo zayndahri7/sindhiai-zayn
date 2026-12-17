@@ -1,11 +1,18 @@
+#!/usr/bin/env python3
 """
+sindhizai-ultimate v1.0.0-experimental:
 Deterministic 2x High-DPI 52-Letter Sindhi Alphabet Patti Renderer.
+Resolves SHA-256-verified original fonts (Mirza-Bold + ScheherazadeNew-Bold)
+with zero hardcoded paths and read-only mount safety.
+
 Usage:
-    python3 scripts/render_52_patti.py <clean_6x9_plate.jpg> <output.png>
+    python3 -B scripts/render_52_patti.py <clean_6x9_plate.jpg> <output.png> [--font-dir DIR]
 """
 import os
 import sys
 import time
+
+sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -29,12 +36,35 @@ PATI_52 = [
 ]
 
 
-def render_52_patti(clean_plate_path: str, out_path: str, title_text: str = "سنڌي الف بي پٽي", sub_text: str = "52 اکر — تصويرن ۽ لفظن سان") -> str:
-    t_start = time.time()
+def _resolve_verified_font(filename: str, extra_dirs: list[str] | None = None) -> str:
+    dirs = []
+    if extra_dirs:
+        dirs.extend(extra_dirs)
+    dirs.extend([os.path.expanduser("~/.local/share/fonts"), "/tmp/sindhizai_fonts"])
+    expected = gmr.ORIGINAL_FONT_SHA256[filename]
+    for d in dirs:
+        cand = os.path.join(d, filename)
+        if os.path.isfile(cand):
+            ok, _ = gmr.verify_font_sha256(cand, expected)
+            if ok:
+                return cand
+    raise FileNotFoundError(
+        f"Mandatory original font {filename} (SHA-256 {expected[:12]}...) not found in {dirs}"
+    )
+
+
+def render_52_patti(
+    clean_plate_path: str,
+    out_path: str,
+    title_text: str = "سنڌي الف بي پٽي",
+    sub_text: str = "52 اکر — تصويرن ۽ لفظن سان",
+    font_dirs: list[str] | None = None,
+) -> str:
+    t_start = time.perf_counter()
     assert [p[0] for p in PATI_52] == [c for g in CANONICAL_52_PATI for c in g], "Canonical 52-pati mismatch!"
 
-    mirza_bold = os.path.join(gmr.FONT_DIR, "Mirza-Bold.ttf")
-    sch_bold = os.path.join(gmr.FONT_DIR, "ScheherazadeNew-Bold.ttf")
+    mirza_bold = _resolve_verified_font("Mirza-Bold.ttf", font_dirs)
+    sch_bold = _resolve_verified_font("ScheherazadeNew-Bold.ttf", font_dirs)
 
     canvas = gmr.upscale_plate_2x(clean_plate_path, sharpen_radius=1.0, sharpen_percent=40, sharpen_threshold=2).convert("RGBA")
     W, H = canvas.size
@@ -71,16 +101,26 @@ def render_52_patti(clean_plate_path: str, out_path: str, title_text: str = "س�
     if in_band:
         cols.append((x0, int(W * 0.98)))
 
-    assert len(rows) == 9 and len(cols) == 6, f"Expected 9x6 grid, detected {len(rows)}x{len(cols)}"
+    if len(rows) != 9 or len(cols) != 6:
+        # Uniform fallback grid inside safe margins when plate is flat/solid
+        gx0, gx1 = int(W * 0.03), int(W * 0.97)
+        gy0, gy1 = int(H * 0.15), int(H * 0.98)
+        cw = (gx1 - gx0) // 6
+        ch = (gy1 - gy0) // 9
+        cols = [(gx0 + i * cw + 6, gx0 + (i + 1) * cw - 6) for i in range(6)]
+        rows = [(gy0 + i * ch + 6, gy0 + (i + 1) * ch - 6) for i in range(9)]
 
-    # Detect exact white header pill interior at center x
     cx = W // 2
-    col_h = arr[40:rows[0][0], cx]
+    col_h = arr[40:max(41, rows[0][0]), cx]
     ys_h = np.where((col_h[:, 0] >= 250) & (col_h[:, 1] >= 250) & (col_h[:, 2] >= 250))[0] + 40
-    hy0, hy1 = int(ys_h.min()), int(ys_h.max())
-    row_h = arr[(hy0 + hy1) // 2, int(W * 0.18):int(W * 0.82)]
-    xs_h = np.where((row_h[:, 0] >= 250) & (row_h[:, 1] >= 250) & (row_h[:, 2] >= 250))[0] + int(W * 0.18)
-    hx0, hx1 = int(xs_h.min()), int(xs_h.max())
+    if len(ys_h) >= 20:
+        hy0, hy1 = int(ys_h.min()), int(ys_h.max())
+        row_h = arr[(hy0 + hy1) // 2, int(W * 0.18):int(W * 0.82)]
+        xs_h = np.where((row_h[:, 0] >= 250) & (row_h[:, 1] >= 250) & (row_h[:, 2] >= 250))[0] + int(W * 0.18)
+        hx0, hx1 = (int(xs_h.min()), int(xs_h.max())) if len(xs_h) >= 40 else (int(W * 0.12), int(W * 0.88))
+    else:
+        hy0, hy1 = int(H * 0.03), int(H * 0.13)
+        hx0, hx1 = int(W * 0.12), int(W * 0.88)
     hcx, hh = (hx0 + hx1) // 2, hy1 - hy0
 
     arr_orig = np.array(canvas.convert("RGB"))
@@ -123,11 +163,11 @@ def render_52_patti(clean_plate_path: str, out_path: str, title_text: str = "س�
             canvas.alpha_composite(obj_resized, (paste_x, paste_y))
 
     sub_rtl = gmr.isolate_ltr_tokens(sub_text)
-    title_size = gmr.fit_ink_to_box(title_text, mirza_bold, (hx1 - hx0) - 100, int(hh * 0.45), fill_width_ratio=0.90, fill_height_ratio=0.84, min_size=38, max_size=105)
-    sub_size = gmr.fit_ink_to_box(sub_rtl, sch_bold, (hx1 - hx0) - 140, int(hh * 0.24), fill_width_ratio=0.85, fill_height_ratio=0.80, min_size=20, max_size=36)
+    title_size = gmr.fit_ink_to_box(title_text, mirza_bold, max(120, (hx1 - hx0) - 100), int(hh * 0.45), fill_width_ratio=0.90, fill_height_ratio=0.84, min_size=38, max_size=105)
+    sub_size = gmr.fit_ink_to_box(sub_rtl, sch_bold, max(120, (hx1 - hx0) - 140), int(hh * 0.24), fill_width_ratio=0.85, fill_height_ratio=0.80, min_size=20, max_size=36)
 
-    canvas = gmr.draw_bold_standout_text(canvas, (hcx, hy0 + int(hh * 0.35)), title_text, mirza_bold, title_size, (28, 52, 96, 255), bold_boost_px=1.15, shadow_alpha=20, anchor="mm")
-    canvas = gmr.draw_bold_standout_text(canvas, (hcx, hy0 + int(hh * 0.72)), sub_rtl, sch_bold, sub_size, (196, 68, 62, 255), bold_boost_px=0.55, shadow_alpha=10, anchor="mm")
+    canvas = gmr.draw_bold_standout_text(canvas, (hcx, hy0 + int(hh * 0.35)), title_text, mirza_bold, title_size, (28, 52, 96, 255), bold_boost_px=0.0, shadow_alpha=20, anchor="mm")
+    canvas = gmr.draw_bold_standout_text(canvas, (hcx, hy0 + int(hh * 0.72)), sub_rtl, sch_bold, sub_size, (196, 68, 62, 255), bold_boost_px=0.0, shadow_alpha=10, anchor="mm")
 
     letter_palette = [
         (198, 56, 52, 255), (26, 88, 138, 255), (138, 62, 134, 255),
@@ -143,19 +183,23 @@ def render_52_patti(clean_plate_path: str, out_path: str, title_text: str = "س�
 
         l_size = 54 if len(letter) == 1 else 44
         lx = x1 - 48 if len(letter) == 1 else x1 - 56
-        canvas = gmr.draw_bold_standout_text(canvas, (lx, y0 + 50), letter, sch_bold, l_size, letter_palette[idx % 6], bold_boost_px=0.55, shadow_alpha=10, anchor="mm")
+        canvas = gmr.draw_bold_standout_text(canvas, (lx, y0 + 50), letter, sch_bold, l_size, letter_palette[idx % 6], bold_boost_px=0.0, shadow_alpha=10, anchor="mm")
 
-        w_size = gmr.fit_ink_to_box(word, sch_bold, cw - 42, 38, fill_width_ratio=0.86, fill_height_ratio=0.80, min_size=20, max_size=33)
-        canvas = gmr.draw_bold_standout_text(canvas, ((x0 + x1) // 2, y1 - 38), word, sch_bold, w_size, (24, 32, 54, 255), bold_boost_px=0.45, shadow_alpha=8, anchor="mm")
+        w_size = gmr.fit_ink_to_box(word, sch_bold, max(40, cw - 42), 38, fill_width_ratio=0.86, fill_height_ratio=0.80, min_size=20, max_size=33)
+        canvas = gmr.draw_bold_standout_text(canvas, ((x0 + x1) // 2, y1 - 38), word, sch_bold, w_size, (24, 32, 54, 255), bold_boost_px=0.0, shadow_alpha=8, anchor="mm")
 
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    canvas.convert("RGB").save(out_path, quality=96)
-    print(f"Rendered 52-letter Sindhi Patti in {time.time() - t_start:.2f}s -> {out_path}")
+    gmr.save_fast_png(canvas, out_path, compress_level=1)
+    print(f"Rendered 52-letter Sindhi Patti in {time.perf_counter() - t_start:.2f}s -> {out_path}")
     return out_path
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: python3 render_52_patti.py <clean_plate> <out_png>")
+        print("Usage: python3 -B render_52_patti.py <clean_plate> <out_png> [--font-dir DIR]", file=sys.stderr)
         sys.exit(1)
-    render_52_patti(sys.argv[1], sys.argv[2])
+    fdirs = []
+    args = sys.argv[3:]
+    for i, a in enumerate(args):
+        if a == "--font-dir" and i + 1 < len(args):
+            fdirs.append(args[i + 1])
+    render_52_patti(sys.argv[1], sys.argv[2], font_dirs=fdirs or None)

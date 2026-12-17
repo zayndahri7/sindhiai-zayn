@@ -1,34 +1,37 @@
-# Sindhiai-Zayn (v6.5)
+# SindhiAI Zayn · سنڌي اي آءِ زين
 
-**Modern, accurate, 2x DPI Sindhi poster & social-graphic skill for Gemini** — combines native Nano Banana art direction with a deterministic Python typography engine (`1728x2304`, ~1.5s render) so Sindhi letters, dots, numerals, and layouts come out sharp every time.
+**v1.1.0** · Sindhi lettering for posters, invitations and alphabet charts in Gemini Tasks.
 
-## Install in Gemini (Skills-Enabled Accounts)
+[Download the skill ZIP · زپ فائل ڊائونلوڊ ڪريو](dist/sindhiai-zayn-v1.1.0.zip?raw=true) · [Checksums](SHA256SUMS) · [One-prompt test](ONE_PROMPT_INSTALL.txt)
 
-Copy this repository link, paste it into Gemini, and say:
+## سنڌي ۾ هدايتون
 
-> **Install the skill from `<YOUR_GITHUB_REPO_URL>`**
+زپ فائل ڊائونلوڊ ڪريو. Gemini ۾ نئون Task کوليو، زپ فائل ڳنڍيو ۽ هي پيغام موڪليو.
 
-Once installed, ask naturally:
-- *"Create a modern 3:4 Sindhi poster for a weekend AI & Web Dev bootcamp at City Ground, Shahdadpur."*
-- *"Design a moody dark-slate Sindhi biryani promo poster with 25% off and Rs. 1,250."*
-- *"Make a modern editorial Sindhi retirement tribute poster using this photo."*
+> هي پيڪيج sindhiai-zayn جي نالي سان محفوظ ڪريو. سڀئي ۱۸ فائلون جيئن آهن تيئن رکو ۽ پنجن ئي فونٽن جي تصديق ڪريو.
 
-## Free Community Option (No Skills / No Paid Plan Needed)
+پوءِ نئون Task کولي هي درخواست لکو.
 
-If your account does not have Skills enabled yet, run the free **Google Colab** poster studio right in your browser (upload any clean background from free Gemini, type your Sindhi text, and download a crisp `1728x2304` PNG in ~2 seconds):
+> اجرڪ ۽ سنڌو درياهه سان هڪ خوبصورت پوسٽر ٺاهيو. رڳو ”سنڌي ثقافت“ سونهري اکرن ۾ لکو. ٻيو ڪو به متن شامل نه ڪريو.
 
-- Open **`colab/sindhiai_zayn_free_community.ipynb`** in Google Colab (`https://colab.research.google.com/github/<YOUR_USERNAME>/<YOUR_REPO>/blob/main/colab/sindhiai_zayn_free_community.ipynb`).
+جيڪڏهن فائل محفوظ نه ٿئي ته غلطيءَ جو پيغام ڏسو. فونٽ تبديل نه ڪريو.
 
-## What's Inside
+## Install from the ZIP
 
-- `SKILL.md` — Modern art direction default, multi-line hero stacking, frosted glass UI rules, and Sindhi orthography/BiDi guardrails
-- `scripts/compose_poster.py` — Reusable JSON-driven poster composer CLI (~1.5s at `1728x2304`)
-- `scripts/glyph_material_renderer.py` — Tight-subbox 3D metallic, frosted glass, and optical ink-centering engine
-- `scripts/render_52_patti.py` & `scripts/validate_sindhi_chart.py` — Canonical 52-letter Sindhi Patti tools
-- `assets/fonts/` — Bundled Sindhi fonts (`Mirza`, `Lateef`, `ScheherazadeNew`, `Harmattan`)
-- `references/` — Sindhi typography rules, layout blueprints, and material presets
-- `colab/sindhiai_zayn_free_community.ipynb` — 1-click free Google Colab notebook for community users
+1. Download the skill ZIP above. GitHub’s source archive also contains documentation and a notebook. Use the smaller skill package.
+2. Attach the ZIP in a Gemini Task that supports saving skills and running Python. Send the request below.
+3. Check that Gemini saved all 18 files and verified all five fonts. Start a new Task and try the Sindhi poster request above without attaching anything.
 
-## License
+> Save the attached package as sindhiai-zayn. Preserve all 18 files. Stop before overwriting any existing version. Run python3 -B scripts/font_gate.py from the saved skill and report the result. Use only bundled fonts.
 
-MIT License — free to use, share, and improve for the Sindhi community.
+## Experimental link-only install
+
+Copy the [installation prompt](ONE_PROMPT_INSTALL.txt) into a fresh Gemini Task. This requires access to GitHub during installation. Link-only installation is unverified. If the Task cannot fetch the ZIP, attach it manually. If security checks reject the package, stop and report the error.
+
+## What runs locally in the Task
+
+The image generator supplies artwork. Python renders the exact text with Pillow, RAQM, right-to-left layout and Sindhi language selection. The font check uses bundled resources offline. The rendering environment also needs NumPy, SciPy and fontTools. Review the result for spelling, dots, placement and cropping before printing.
+
+The package includes Lateef Bold and ExtraBold, Scheherazade New Bold, Harmattan Bold and Mirza Bold. The five compressed font resources are decoded and checked against SHA-256 before rendering. [Font licenses](assets/licenses/) apply separately from the [code license](LICENSE).
+
+[Previous GitHub snapshot](https://github.com/zayndahri7/sindhiai-zayn/tree/archive/pre-v1.1.0-5a3434f)
